@@ -1,0 +1,44 @@
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: infrastructure/backend/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_NAME=AI Inbox Ops Manager API
+      - APP_VERSION=0.1.0
+      - POSTGRES_HOST=db
+      - POSTGRES_PORT=5432
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=ai_inbox_ops_manager
+      - DATABASE_URL=postgresql+psycopg://postgres:postgres@db:5432/ai_inbox_ops_manager
+      - JWT_SECRET_KEY=dev-jwt-secret-change-me
+      - ENCRYPTION_KEY=Z0dBZm5hT2V3eHNIU3V6SGdPZ1NMRWZxM1d3T0pXb2M=
+    depends_on:
+      - db
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: infrastructure/frontend/Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=ai_inbox_ops_manager
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
